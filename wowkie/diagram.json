@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "author": "Serhii Filonenko",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-pi-pico",
+      "id": "pico",
+      "top": -12.75,
+      "left": 61.2,
+      "attrs": { "env": "micropython-20260406-v1.28.0" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_power",
+      "top": -99.4,
+      "left": 134.4,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_start",
+      "top": -99.4,
+      "left": 57.6,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_temp",
+      "top": 161.9,
+      "left": -173,
+      "attrs": { "label": "TEMP (C)" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_water",
+      "top": 65.9,
+      "left": -173,
+      "attrs": { "label": "WATER (%)" }
+    },
+    {
+      "type": "wokwi-rgb-led",
+      "id": "rgb_led",
+      "top": -24.8,
+      "left": -37.3,
+      "attrs": { "common": "cathode" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "piezo",
+      "top": -26.4,
+      "left": -171,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    ["pico:GP14", "btn_power:1.l", "red", ["v-10", "h-10"]],
+    ["pico:3V3", "btn_power:2.l", "red", ["v-20", "h-10"]],
+
+    ["pico:GP15", "btn_start:1.l", "green", ["v-10", "h-10"]],
+    ["pico:3V3", "btn_start:2.l", "red", ["v-20", "h-10"]],
+
+    ["pico:3V3", "pot_temp:VCC", "red", ["v0"]],
+    ["pico:GND.5", "pot_temp:GND", "black", ["v0"]],
+    ["pico:GP26", "pot_temp:SIG", "blue", ["v0"]],
+
+    ["pico:3V3", "pot_water:VCC", "red", ["v0"]],
+    ["pico:GND.5", "pot_water:GND", "black", ["v0"]],
+    ["pico:GP27", "pot_water:SIG", "orange", ["v0"]],
+
+    ["pico:GP16", "rgb_led:R", "red", ["v0"]],
+    ["pico:GP17", "rgb_led:G", "green", ["v0"]],
+    ["pico:GP18", "rgb_led:B", "blue", ["v0"]],
+    ["pico:GND.2", "rgb_led:COM", "black", ["v0"]],
+
+    ["pico:GP19", "piezo:1", "purple", ["v0"]],
+    ["pico:GND.3", "piezo:2", "black", ["v0"]]
+  ],
+  "dependencies": {}
+}

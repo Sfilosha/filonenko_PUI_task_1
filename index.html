@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Kettle PUI Demo</title>
+
+    <style>
+      :root {
+        --bg: #090b10;
+        --panel: #12161f;
+        --panel2: #171c27;
+        --border: #252c3d;
+        --text: #f4f6fb;
+        --muted: #94a0b8;
+        --accent: #4ea1ff;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: radial-gradient(
+          circle at top,
+          #182032 0%,
+          #0b0d12 50%,
+          #06070a 100%
+        );
+        color: var(--text);
+        font-family:
+          Inter,
+          Segoe UI,
+          system-ui,
+          sans-serif;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 300px 1fr 340px;
+        height: 100vh;
+      }
+
+      .panel {
+        background: rgba(18, 22, 31, 0.85);
+        backdrop-filter: blur(8px);
+        border-right: 1px solid var(--border);
+        padding: 24px;
+      }
+
+      .right {
+        border-right: none;
+        border-left: 1px solid var(--border);
+      }
+
+      h2 {
+        font-size: 14px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #9aa7c0;
+        margin-bottom: 18px;
+      }
+
+      .card {
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      button {
+        flex: 1;
+        border: none;
+        background: #232c3d;
+        color: white;
+        padding: 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.25s;
+      }
+
+      button:hover {
+        background: #31405d;
+      }
+
+      select {
+        width: 100%;
+        background: #0f1420;
+        color: white;
+        border: 1px solid var(--border);
+        padding: 12px;
+        border-radius: 12px;
+        margin-top: 10px;
+      }
+
+      .hotkeys {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .hotkey {
+        display: flex;
+        justify-content: space-between;
+        color: #b7c1d6;
+        font-size: 13px;
+      }
+
+      kbd {
+        background: #0d1118;
+        border: 1px solid #36435e;
+        padding: 4px 8px;
+        border-radius: 8px;
+      }
+
+      .center {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+      }
+
+      .stage {
+        width: 460px;
+        height: 620px;
+        position: relative;
+      }
+
+      .kettle-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .kettle {
+        position: relative;
+        width: 260px;
+        height: 340px;
+      }
+
+      .body {
+        position: absolute;
+        width: 220px;
+        height: 280px;
+        left: 20px;
+        top: 20px;
+        background: linear-gradient(180deg, #2b3241, #141922);
+        border-radius: 110px 110px 80px 80px;
+        border: 1px solid #394152;
+        box-shadow:
+          inset 0 2px 20px rgba(255, 255, 255, 0.06),
+          0 20px 40px rgba(0, 0, 0, 0.5);
+      }
+
+      .handle {
+        position: absolute;
+        width: 78px;
+        height: 180px;
+        right: -34px;
+        top: 60px;
+        border: 18px solid #313848;
+        border-left: none;
+        border-radius: 0 70px 70px 0;
+      }
+
+      .spout {
+        position: absolute;
+        left: -28px;
+        top: 95px;
+        width: 60px;
+        height: 85px;
+        background: linear-gradient(180deg, #2f3645, #181c25);
+        clip-path: polygon(100% 0, 100% 100%, 0 65%);
+      }
+
+      .display {
+        position: absolute;
+        width: 120px;
+        height: 54px;
+        left: 70px;
+        top: 110px;
+        border-radius: 16px;
+        background: #020305;
+        border: 1px solid #283142;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: #666;
+        transition: 0.3s;
+      }
+
+      .led-ring {
+        position: absolute;
+        width: 235px;
+        height: 235px;
+        left: 12px;
+        top: 42px;
+        border-radius: 50%;
+        border: 10px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 0 transparent;
+        transition: 0.3s;
+      }
+
+      .base-glow {
+        position: absolute;
+        width: 210px;
+        height: 26px;
+        left: 25px;
+        bottom: 20px;
+        border-radius: 50%;
+        background: white;
+        opacity: 0;
+        filter: blur(18px);
+      }
+
+      .steam {
+        position: absolute;
+        left: 30px;
+        top: 20px;
+        opacity: 0;
+      }
+
+      .steam span {
+        position: absolute;
+        width: 12px;
+        height: 70px;
+        border-radius: 999px;
+        background: linear-gradient(
+          to top,
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0.45)
+        );
+        filter: blur(3px);
+      }
+
+      .steam span:nth-child(1) {
+        left: 0;
+      }
+      .steam span:nth-child(2) {
+        left: 16px;
+      }
+      .steam span:nth-child(3) {
+        left: 32px;
+      }
+
+      .timeline {
+        height: calc(100vh - 120px);
+        overflow: auto;
+      }
+
+      .log {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: 13px;
+      }
+
+      .log span:first-child {
+        color: #fff;
+      }
+
+      .log span:last-child {
+        color: #93a0ba;
+      }
+
+      /* ---------- STATES ---------- */
+
+      .state-OFF .display {
+        color: #222;
+      }
+
+      .state-IDLE .base-glow {
+        opacity: 0.35;
+      }
+
+      .state-IDLE .display {
+        color: white;
+      }
+
+      .state-PRECHECK .base-glow {
+        animation: flicker 0.12s infinite;
+        opacity: 0.7;
+      }
+
+      .state-PRECHECK .display {
+        color: white;
+      }
+
+      .state-HEATING .led-ring {
+        border-color: #2f8cff;
+        box-shadow:
+          0 0 15px #2f8cff,
+          0 0 60px rgba(47, 140, 255, 0.7);
+        animation: breathe 2.2s ease-in-out infinite;
+      }
+
+      .state-HEATING .steam {
+        opacity: 1;
+      }
+
+      .state-HEATING .steam span {
+        animation: steam 2.5s linear infinite;
+      }
+
+      .state-HEATING .steam span:nth-child(2) {
+        animation-delay: 0.5s;
+      }
+
+      .state-HEATING .steam span:nth-child(3) {
+        animation-delay: 1s;
+      }
+
+      .state-READY.enter .led-ring {
+        animation: greenFlash 0.8s ease;
+      }
+
+      .state-READY .led-ring {
+        border-color: #37ff9d;
+        box-shadow: 0 0 25px #37ff9d;
+      }
+
+      .state-READY .display {
+        color: #37ff9d;
+        text-shadow: 0 0 10px #37ff9d;
+      }
+
+      .state-KEEP_WARM .led-ring {
+        border-color: #43f0ff;
+        box-shadow: 0 0 18px #43f0ff;
+        animation: heartbeat 5s infinite;
+      }
+
+      .state-ERROR_NO_WATER .led-ring {
+        border-color: #ffb03a;
+        animation: amberFlash 0.7s infinite;
+      }
+
+      .state-ERROR_NO_WATER .display {
+        color: #ffb03a;
+      }
+
+      .state-ERROR_OVERHEAT .led-ring {
+        border-color: #ff2f2f;
+        animation: redCritical 3s infinite;
+      }
+
+      .state-ERROR_OVERHEAT .display {
+        color: #ff2f2f;
+        text-shadow: 0 0 10px red;
+      }
+
+      /* ---------- ANIMATIONS ---------- */
+
+      @keyframes flicker {
+        0%,
+        100% {
+          opacity: 0.15;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          transform: scale(0.96);
+          opacity: 0.65;
+        }
+        50% {
+          transform: scale(1.03);
+          opacity: 1;
+        }
+      }
+
+      @keyframes steam {
+        0% {
+          transform: translateY(0);
+          opacity: 0;
+        }
+        30% {
+          opacity: 0.8;
+        }
+        100% {
+          transform: translateY(-90px);
+          opacity: 0;
+        }
+      }
+
+      @keyframes greenFlash {
+        0%,
+        35%,
+        70%,
+        100% {
+          opacity: 1;
+        }
+        15%,
+        50%,
+        85% {
+          opacity: 0.1;
+        }
+      }
+
+      @keyframes heartbeat {
+        0%,
+        90%,
+        100% {
+          transform: scale(1);
+        }
+        94% {
+          transform: scale(1.04);
+        }
+        97% {
+          transform: scale(1.02);
+        }
+      }
+
+      @keyframes amberFlash {
+        0%,
+        50%,
+        100% {
+          opacity: 1;
+          box-shadow: 0 0 18px orange;
+        }
+        25%,
+        75% {
+          opacity: 0.15;
+        }
+      }
+
+      @keyframes redCritical {
+        0%,
+        6.67% {
+          opacity: 1;
+          box-shadow: 0 0 35px red;
+        }
+        3.33% {
+          opacity: 0.1;
+        }
+
+        13.33%,
+        20% {
+          opacity: 1;
+          box-shadow: 0 0 35px red;
+        }
+        16.67% {
+          opacity: 0.1;
+        }
+
+        26.67%,
+        33.33% {
+          opacity: 1;
+          box-shadow: 0 0 35px red;
+        }
+        30% {
+          opacity: 0.1;
+        }
+
+        33.34%,
+        100% {
+          opacity: 0.1;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- LEFT -->
+      <div class="panel">
+        <h2>State Controller</h2>
+
+        <div class="card">
+          <div class="controls">
+            <button id="prevBtn">◀ Prev</button>
+            <button id="nextBtn">Next ▶</button>
+          </div>
+
+          <select id="stateSelect"></select>
+        </div>
+
+        <div class="card">
+          <h2>Hotkeys</h2>
+          <div class="hotkeys" id="hotkeys"></div>
+        </div>
+      </div>
+
+      <!-- CENTER -->
+      <div class="center">
+        <div class="stage">
+          <div id="kettleRoot" class="kettle-wrap state-OFF">
+            <div class="kettle">
+              <div class="body"></div>
+              <div class="handle"></div>
+              <div class="spout"></div>
+
+              <div class="steam">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+
+              <div class="led-ring"></div>
+
+              <div id="display" class="display">OFF</div>
+
+              <div class="base-glow"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="panel right">
+        <h2>State Timeline Log</h2>
+
+        <div class="card timeline" id="timeline"></div>
+      </div>
+    </div>
+
+    <script>
+      const StateManager = {
+        states: [
+          "OFF",
+          "IDLE",
+          "PRECHECK",
+          "HEATING",
+          "READY",
+          "KEEP_WARM",
+          "ERROR_NO_WATER",
+          "ERROR_OVERHEAT",
+        ],
+
+        currentIndex: 0,
+
+        displayMap: {
+          OFF: "OFF",
+          IDLE: "Ready",
+          PRECHECK: "Precheck",
+          HEATING: "Heating...",
+          READY: "100°C READY",
+          KEEP_WARM: "KEEP WARM",
+          ERROR_NO_WATER: "ERR: NO WATER",
+          ERROR_OVERHEAT: "OVERHEAT CRITICAL",
+        },
+
+        log: [],
+
+        setState(index) {
+          this.currentIndex = (index + this.states.length) % this.states.length;
+
+          const state = this.states[this.currentIndex];
+
+          const root = document.getElementById("kettleRoot");
+
+          root.className = "kettle-wrap state-" + state;
+
+          if (state === "READY") {
+            root.classList.add("enter");
+
+            setTimeout(() => {
+              root.classList.remove("enter");
+            }, 900);
+          }
+
+          document.getElementById("display").textContent =
+            this.displayMap[state];
+
+          document.getElementById("stateSelect").value = state;
+
+          this.addLog(state);
+        },
+
+        addLog(state) {
+          const time = new Date().toLocaleTimeString();
+
+          this.log.unshift({
+            state,
+            time,
+          });
+
+          this.log = this.log.slice(0, 10);
+
+          const timeline = document.getElementById("timeline");
+
+          timeline.innerHTML = this.log
+            .map(
+              (item) => `
+                <div class="log">
+                    <span>${item.state}</span>
+                    <span>${item.time}</span>
+                </div>
+            `,
+            )
+            .join("");
+        },
+      };
+
+      const select = document.getElementById("stateSelect");
+
+      StateManager.states.forEach((state) => {
+        const opt = document.createElement("option");
+        opt.value = state;
+        opt.textContent = state;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener("change", () => {
+        StateManager.setState(StateManager.states.indexOf(select.value));
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        StateManager.setState(StateManager.currentIndex - 1);
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        StateManager.setState(StateManager.currentIndex + 1);
+      });
+
+      const hotkeys = document.getElementById("hotkeys");
+
+      StateManager.states.forEach((state, i) => {
+        const row = document.createElement("div");
+
+        row.className = "hotkey";
+
+        row.innerHTML = `
+        <span>${state}</span>
+        <kbd>${i + 1}</kbd>
+    `;
+
+        hotkeys.appendChild(row);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const n = parseInt(e.key);
+
+        if (n >= 1 && n <= 8) {
+          StateManager.setState(n - 1);
+        }
+      });
+
+      StateManager.setState(0);
+    </script>
+  </body>
+</html>
